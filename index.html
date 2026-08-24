@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vision Hub — UI Clone</title>
+<style>
+*{box-sizing:border-box}
+:root {
+  --glass-bg: linear-gradient(135deg, rgba(105,125,190,.48), rgba(54,62,112,.42) 48%, rgba(83,55,128,.38));
+  --glass-border: rgba(255,255,255,.22);
+  --glass-shadow: rgba(0,0,0,.35);
+  --room-bg: url("assets/fastfetch.jpg");
+}
+html,body{margin:0;width:100%;height:100%;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,Arial,sans-serif;overflow:hidden}
+body{
+  background:#121a3d;
+  color:#fff;
+  user-select:none;
+}
+.room{position:fixed;inset:0;overflow:hidden}
+.room:before{
+  content:"";position:absolute;inset:0;
+  background: var(--room-bg) center/cover no-repeat;
+  filter:brightness(.72) saturate(.95);
+  transform:scale(1.015);
+  transition: background-image .6s ease-in-out;
+}
+.room:after{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 76% 42%,rgba(73,143,255,.13),transparent 32%),
+    linear-gradient(180deg,rgba(12,18,48,.16),rgba(7,10,29,.34));
+}
+.stage{position:relative;width:100%;height:100%;display:grid;place-items:center;padding:7vh 5vw}
+.panel{
+  width:min(580px,76vw); min-width:520px;
+  height:min(390px,58vh); min-height:360px;
+  border-radius:18px;
+  background: var(--glass-bg);
+  border:1px solid var(--glass-border);
+  box-shadow:0 22px 55px var(--glass-shadow), inset 0 1px rgba(255,255,255,.25);
+  backdrop-filter:blur(22px) saturate(1.25);
+  -webkit-backdrop-filter:blur(22px) saturate(1.25);
+  padding:28px 18px 14px;
+  position:relative;
+  overflow:hidden;
+  transition: background .6s ease, border-color .6s ease, box-shadow .6s ease;
+}
+.topdots{position:absolute;top:25px;left:50%;transform:translateX(-50%);display:flex;gap:5px;cursor:pointer}
+.topdots span{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.45);transition:.3s}
+.topdots span.active{background:rgba(255,255,255,.95);box-shadow:0 0 6px rgba(255,255,255,.8)}
+.avatar{position:absolute;right:14px;top:12px;width:22px;height:22px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,.5);cursor:pointer;transition:transform .2s}
+.avatar:hover{transform:scale(1.15)}
+h2{font-size:11px;line-height:1;margin:0 0 9px;font-weight:650;letter-spacing:-.1px;display:flex;align-items:center}
+h2 .info{display:inline-grid;place-items:center;width:11px;height:11px;border:1px solid rgba(255,255,255,.6);border-radius:50%;font-size:7px;margin-left:4px;cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.card{height:205px;border-radius:13px;overflow:hidden;position:relative;background:#aaa;box-shadow:0 8px 22px rgba(0,0,0,.22), inset 0 1px rgba(255,255,255,.08);cursor:pointer;transition:transform .18s,filter .18s}
+.card:hover{transform:translateY(-3px);filter:brightness(1.08)}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.card .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 43%,rgba(0,0,0,.62) 75%,rgba(0,0,0,.8) 100%)}
+.cardcopy{position:absolute;left:9px;right:8px;bottom:8px}
+.eyebrow{font-size:6.5px;text-transform:uppercase;opacity:.7;letter-spacing:.25px;margin-bottom:2px}
+.title{font-size:12px;line-height:1.08;font-weight:700}
+.meta{display:flex;align-items:center;gap:5px;margin-top:10px}
+.meta .mini{width:18px;height:18px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,.35)}
+.meta span{font-size:6.3px;opacity:.88;line-height:1.1}
+.get{margin-left:auto;border:0;border-radius:10px;padding:4px 8px;font-size:7px;color:#fff;background:rgba(255,255,255,.18);backdrop-filter:blur(8px);cursor:pointer;transition:.2s}
+.get:hover{background:rgba(255,255,255,.3);transform:scale(1.05)}
+.section{margin-top:18px}
+.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.app{height:55px;border-radius:13px;background:rgba(58,55,53,.48);border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;padding:8px 9px;gap:7px;cursor:pointer;transition:background .2s, transform .2s}
+.app:hover{background:rgba(58,55,53,.64);transform:translateY(-1px)}
+.app img{width:31px;height:31px;border-radius:9px;object-fit:cover}
+.app .name{font-size:8px;font-weight:700;white-space:nowrap}
+.app .desc{font-size:6.2px;opacity:.78;white-space:nowrap;max-width:82px;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.app .get{margin-left:auto;flex:none}
+.sidepill{position:absolute;left:-29px;top:150px;width:31px;height:84px;border-radius:17px;background:rgba(95,91,88,.66);border:1px solid rgba(255,255,255,.2);display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;box-shadow:0 8px 20px rgba(0,0,0,.18);backdrop-filter:blur(12px)}
+.sidepill button{width:24px;height:24px;border:0;background:transparent;color:#fff;opacity:.86;font-size:11px;cursor:pointer;border-radius:50%;transition:.2s}
+.sidepill button:hover{opacity:1;background:rgba(255,255,255,.18)}
+.bottomnav{position:absolute;bottom:-3px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;cursor:pointer}
+.bottomnav i{width:5px;height:5px;background:rgba(255,255,255,.7);border-radius:50%;transition:.3s}
+.bottomnav i.active{width:29px;border-radius:4px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);padding:9px 14px;border-radius:12px;background:rgba(30,28,27,.72);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);font-size:11px;opacity:0;transition:.25s;pointer-events:none;z-index:999}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:800px){
+  .panel{min-width:0;width:92vw;height:auto;min-height:0;padding:25px 12px 25px}
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .card{height:180px}
+  .apps{grid-template-columns:1fr}
+  .sidepill{display:none}
+}
+</style>
+</head>
+<body>
+<div class="room" id="room-bg"></div>
+<main class="stage">
+  <section class="panel" id="main-panel" aria-label="Vision Hub">
+    <div class="topdots" title="Cambiar tema/fondo">
+      <span class="active" onclick="switchTheme(0)"></span>
+      <span onclick="switchTheme(1)"></span>
+      <span onclick="switchTheme(2)"></span>
+      <span onclick="switchTheme(3)"></span>
+      <span onclick="switchTheme(4)"></span>
+    </div>
+    
+    <!-- User Avatar from fastfetch config.jsonc -->
+    <img class="avatar" src="assets/fastfetch10.jpg" alt="Profile" title="Fastfetch Avatar (config.jsonc)" onclick="cycleTheme()">
+    
+    <h2>Get Started <span class="info" onclick="cycleTheme()" title="Click para cambiar color de fondo y ventana">i</span></h2>
+
+    <div class="cards">
+      <!-- Card 1: Microsoft Word -->
+      <article class="card" data-name="Change Your World View">
+        <img src="assets/fastfetc1.jpeg" alt="Word">
+        <div class="shade"></div>
+        <div class="cardcopy">
+          <div class="eyebrow">ESSENTIALS</div>
+          <div class="title">Change Your<br>World View</div>
+          <div class="meta">
+            <img class="mini" src="assets/fastfetch2.jpg" alt="App">
+            <span>Microsoft Word<br>Create &amp; Collaborate</span>
+            <button class="get">GET</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 2: Apple Arcade -->
+      <article class="card" data-name="A New Way to Play Classic Games">
+        <img src="assets/fastfetch3.jpg" alt="Games">
+        <div class="shade"></div>
+        <div class="cardcopy">
+          <div class="eyebrow">OUR FAVORITES</div>
+          <div class="title">A New Way to Play<br>Classic Games</div>
+          <div class="meta">
+            <img class="mini" src="assets/fastfetch3.jpg" alt="Games">
+            <span>Apple Arcade<br>Great Games, Pay Once!</span>
+            <button class="get">GET</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 3: F1 Car -->
+      <article class="card" data-name="Get Behind the Wheel of an F1 Car">
+        <img src="assets/fastfetch7.jpg" alt="F1">
+        <div class="shade"></div>
+        <div class="cardcopy">
+          <div class="eyebrow">YOU NOW</div>
+          <div class="title">Get Behind the<br>Wheel of an F1 Car</div>
+          <div class="meta">
+            <img class="mini" src="assets/fastfetch7.jpg" alt="F1">
+            <span>Lightbeam<br>Ultimate immersive...</span>
+            <button class="get">GET</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 4: Blackbox Clues -->
+      <article class="card" data-name="Search for Clues">
+        <img src="assets/fastfetch12.jpg" alt="Clues">
+        <div class="shade"></div>
+        <div class="cardcopy">
+          <div class="eyebrow">INCREDIBLE MEDIE</div>
+          <div class="title">Search for Clues</div>
+          <div class="meta">
+            <img class="mini" src="assets/fastfetch12.jpg" alt="Clues">
+            <span>Blackbox<br>Trivia, quests...</span>
+            <button class="get">GET</button>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="section">
+      <h2>Apps and Games We Love <span class="info" onclick="cycleTheme()">i</span></h2>
+      <div class="apps">
+        <!-- App 1 -->
+        <article class="app" data-name="Res Room">
+          <img src="assets/fastfetch2.jpg" alt="Res Room">
+          <div><div class="name">Res Room</div><div class="desc">Play a Create with Friends</div></div>
+          <button class="get">GET</button>
+        </article>
+        
+        <!-- App 2 -->
+        <article class="app" data-name="Complete HeartX">
+          <img src="assets/fastfetch3.jpg" alt="Complete HeartX">
+          <div><div class="name">Complete HeartX</div><div class="desc">Hands on medical learning</div></div>
+          <button class="get">GET</button>
+        </article>
+        
+        <!-- App 3 -->
+        <article class="app" data-name="Simply Planet">
+          <img src="assets/fastfetch11.jpg" alt="Simply Planet">
+          <div><div class="name">Simply Planet</div><div class="desc">Learn Song 101</div></div>
+          <button class="get">GET</button>
+        </article>
+      </div>
+    </div>
+
+    <!-- Side Navigation Floating Pill -->
+    <div class="sidepill">
+      <button title="Home" onclick="cycleTheme()">A</button>
+      <button title="Apps" onclick="cycleTheme()">⌘</button>
+      <button title="Search" onclick="cycleTheme()">⌕</button>
+    </div>
+    
+    <!-- Bottom Nav Grabber Indicator -->
+    <div class="bottomnav" onclick="cycleTheme()" title="Cambiar tema">
+      <i class="active"></i>
+      <i></i>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Multiple Background & Glass Color Themes
+const themes = [
+  {
+    bg: 'url("assets/fastfetch.jpg")',
+    glass: 'linear-gradient(135deg, rgba(105,125,190,.48), rgba(54,62,112,.42) 48%, rgba(83,55,128,.38))',
+    border: 'rgba(255,255,255,.24)',
+    shadow: 'rgba(0,0,0,.35)',
+    name: 'Cobalt Twilight'
+  },
+  {
+    bg: 'url("assets/fastfetch7.jpg")',
+    glass: 'linear-gradient(135deg, rgba(180,60,80,.45), rgba(90,30,50,.42) 48%, rgba(40,15,25,.50))',
+    border: 'rgba(255,190,210,.28)',
+    shadow: 'rgba(90,10,30,.45)',
+    name: 'Ruby Horizon'
+  },
+  {
+    bg: 'url("assets/fastfetch11.jpg")',
+    glass: 'linear-gradient(135deg, rgba(30,140,160,.45), rgba(20,80,110,.42) 48%, rgba(10,40,70,.50))',
+    border: 'rgba(180,240,255,.25)',
+    shadow: 'rgba(0,40,80,.45)',
+    name: 'Cyan Aurora'
+  },
+  {
+    bg: 'url("assets/fastfetch12.jpg")',
+    glass: 'linear-gradient(135deg, rgba(130,70,190,.45), rgba(70,30,120,.42) 48%, rgba(30,15,60,.50))',
+    border: 'rgba(230,190,255,.25)',
+    shadow: 'rgba(60,10,100,.45)',
+    name: 'Cosmic Violet'
+  },
+  {
+    bg: 'url("assets/fastfetch3.jpg")',
+    glass: 'linear-gradient(135deg, rgba(50,150,90,.45), rgba(30,80,50,.42) 48%, rgba(15,40,25,.50))',
+    border: 'rgba(190,255,210,.25)',
+    shadow: 'rgba(10,60,30,.45)',
+    name: 'Emerald Glade'
+  }
+];
+
+let currentTheme = 0;
+
+function switchTheme(index) {
+  currentTheme = index % themes.length;
+  const theme = themes[currentTheme];
+  
+  const root = document.documentElement;
+  root.style.setProperty('--room-bg', theme.bg);
+  root.style.setProperty('--glass-bg', theme.glass);
+  root.style.setProperty('--glass-border', theme.border);
+  root.style.setProperty('--glass-shadow', theme.shadow);
+
+  // Update dots indicator
+  document.querySelectorAll('.topdots span').forEach((dot, i) => {
+    dot.classList.toggle('active', i === currentTheme);
+  });
+
+  notify('Ambiente: ' + theme.name);
+}
+
+function cycleTheme() {
+  switchTheme(currentTheme + 1);
+}
+
+// Toast notification
+const toast = document.getElementById('toast');
+let timer;
+function notify(text){
+  toast.textContent = text;
+  toast.classList.add('show');
+  clearTimeout(timer);
+  timer = setTimeout(() => toast.classList.remove('show'), 1400);
+}
+
+document.querySelectorAll('.get').forEach(btn => {
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
+    notify('Added to your library');
+  });
+});
+
+document.querySelectorAll('[data-name]').forEach(el => {
+  el.addEventListener('click', () => notify(el.dataset.name));
+});
+
+document.querySelectorAll('.sidepill button').forEach((b, i) => {
+  b.addEventListener('click', () => notify(['Home', 'Apps', 'Search'][i]));
+});
+</script>
+</body>
+</html>
